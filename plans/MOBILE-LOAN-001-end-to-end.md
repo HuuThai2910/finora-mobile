@@ -449,3 +449,22 @@ withdraw UI, polling theo AppState, component test và kiểm thử end-to-end t
   sử đặt sau luồng chính; mã thanh toán/Fineract chỉ hiện trong mục đối chiếu khi cần hỗ trợ.
 - Người vay vẫn phải mở đúng PDF theo hash trước khi ký; version, idempotency, quyền rút/từ chối và API
   backend không thay đổi.
+
+## 22. Xác nhận nộp hồ sơ trên thiết bị thật (cập nhật 2026-11-29)
+
+- Response `201` chuyển thẳng sang chi tiết hồ sơ trên web, iOS và Android; không còn phụ thuộc
+  `Alert.alert` native để người dùng rời form sau khi backend đã ghi nhận hồ sơ.
+- Màn chi tiết nhận cờ điều hướng `justSubmitted` và hiển thị xác nhận “Đã nộp hồ sơ thành công” ngay
+  trong nội dung. Khi mở hồ sơ từ danh sách như bình thường, thông báo này không xuất hiện.
+- Idempotency-Key, request/response Loan API và cơ chế làm mới cache không thay đổi.
+- `npx.cmd tsc --noEmit` đạt ngày 2026-11-29; còn cần xác nhận thao tác thật bằng Expo Go trên thiết bị.
+
+## 23. Vùng chạm ô nhập hồ sơ trên thiết bị thật (cập nhật 2026-11-29)
+
+- Toàn bộ thẻ của dòng nhập chữ/số chuyển thao tác chạm tới `TextInput.focus()`, nên người dùng có thể bấm
+  vào biểu tượng, nhãn, khoảng trắng hoặc placeholder để mở bàn phím; không còn phải chạm đúng dòng chữ cao khoảng 22pt.
+- Không bọc `TextInput` bằng `Pressable`: khung dùng sự kiện touch của `View` để tránh Pressable cha giành responder
+  trên một số phiên bản React Native. Các dòng chọn modal như mục đích, học vấn và tình trạng nhà ở giữ nguyên.
+- Thay đổi áp dụng chung cho phương án sử dụng vốn, thu nhập, nghĩa vụ nợ và thâm niên làm việc; không đổi dữ liệu form,
+  validation hoặc request Loan API.
+- `npx.cmd tsc --noEmit` đạt ngày 2026-11-29; còn cần chạm thử trên Expo Go iOS/Android.

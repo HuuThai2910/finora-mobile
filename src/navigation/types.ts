@@ -93,7 +93,7 @@ export type ProfileStackParamList = {
   /** Soát bản nháp (nhãn nguồn từng trường) và xác nhận, hoặc kết quả cuối của luồng. */
   EkycResult: undefined;
   MyApplications: undefined;
-  ApplicationDetail: { applicationNumber: string };
+  ApplicationDetail: { applicationNumber: string; justSubmitted?: boolean };
   /** Hợp đồng đã ký: của người vay, hoặc phần vốn đã ký của nhà đầu tư (theo vai trò). */
   MyContracts: undefined;
   ContractDetail: { contractNumber: string };

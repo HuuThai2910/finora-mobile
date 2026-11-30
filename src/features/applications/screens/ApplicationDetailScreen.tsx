@@ -9,6 +9,7 @@ import ApplicationDetailError from '../components/ApplicationDetailError';
 import ApplicationDetailScaffold from '../components/ApplicationDetailScaffold';
 import ApplicationDetailSkeleton from '../components/ApplicationDetailSkeleton';
 import ApplicationSummaryCard from '../components/ApplicationSummaryCard';
+import ApplicationSubmittedNotice from '../components/ApplicationSubmittedNotice';
 import ApplicationTimelineCard from '../components/ApplicationTimelineCard';
 import DeclaredInfoSection from '../components/DeclaredInfoSection';
 import PricingResultCard from '../components/PricingResultCard';
@@ -28,7 +29,8 @@ type Nav = NativeStackNavigationProp<ProfileStackParamList, 'ApplicationDetail'>
  */
 export default function ApplicationDetailScreen() {
   const navigation = useNavigation<Nav>();
-  const { applicationNumber } = useRoute<RouteProp<ProfileStackParamList, 'ApplicationDetail'>>().params;
+  const { applicationNumber, justSubmitted } =
+    useRoute<RouteProp<ProfileStackParamList, 'ApplicationDetail'>>().params;
   const state = useApplicationDetail(applicationNumber);
 
   if (state.loading) {
@@ -80,6 +82,8 @@ export default function ApplicationDetailScreen() {
       onRefresh={state.reload}
       refreshing={state.refreshing}
     >
+      {justSubmitted ? <ApplicationSubmittedNotice /> : null}
+
       <ApplicationSummaryCard
         productName={application.productSnapshot.name}
         amount={application.requestedAmount}

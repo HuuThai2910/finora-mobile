@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type PressableProps, type ViewProps } from 'react-native';
 import { Colors } from '@/constants/colors';
 import type { IconName } from '@/constants/icons';
 import { FontFamily, FontSize, IconSize, Spacing, lh } from '@/theme';
@@ -30,6 +30,11 @@ type Props = {
   hideLabelFromReader?: boolean;
   /** Mờ nhẹ khi nhấn — phản hồi cho dòng mở bảng chọn; dòng gõ chữ thì không cần. */
   pressFeedback?: boolean;
+  /**
+   * Dòng nhập chữ/số dùng sự kiện chạm của View để focus TextInput con mà không
+   * bọc cả dòng bằng Pressable — Pressable cha có thể giành responder của ô nhập.
+   */
+  onInputRowTouchEnd?: ViewProps['onTouchEnd'];
   children: React.ReactNode;
 };
 
@@ -52,6 +57,7 @@ export default function ApplyFormFieldShell({
   pressable,
   hideLabelFromReader = false,
   pressFeedback = false,
+  onInputRowTouchEnd,
   children,
 }: Props) {
   const content = (
@@ -88,7 +94,7 @@ export default function ApplyFormFieldShell({
           {content}
         </Pressable>
       ) : (
-        <View style={rowStyle}>{content}</View>
+        <View style={rowStyle} onTouchEnd={onInputRowTouchEnd}>{content}</View>
       )}
 
       {error ? (

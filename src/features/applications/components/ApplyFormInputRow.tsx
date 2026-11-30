@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState, type ComponentRef } from 'react';
 import {
   InputAccessoryView,
   Keyboard,
@@ -67,6 +67,7 @@ export default function ApplyFormInputRow({
   helper,
   error,
 }: Props) {
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   // `useId` của React 19 có dấu «» và :, lọc bỏ để `nativeID` chỉ còn ký tự an toàn.
@@ -89,6 +90,9 @@ export default function ApplyFormInputRow({
         error={error}
         helper={helper}
         hideLabelFromReader
+        // Cho phép bấm toàn bộ thẻ để nhập trên điện thoại. Sự kiện touch của
+        // View không giành responder như Pressable bọc ngoài TextInput.
+        onInputRowTouchEnd={() => inputRef.current?.focus()}
         // Đơn vị chỉ hiện khi đã có số: ô trống cần đủ chỗ cho chữ gợi ý trên màn 360pt.
         trailing={
           kind === 'money' && value ? (
@@ -99,6 +103,7 @@ export default function ApplyFormInputRow({
         }
       >
         <TextInput
+          ref={inputRef}
           value={shown}
           onChangeText={change}
           placeholder={placeholder}

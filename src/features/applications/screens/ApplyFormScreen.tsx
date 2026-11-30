@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import {
   AccessibilityInfo,
-  Alert,
   Platform,
   ScrollView,
   StyleSheet,
@@ -87,30 +86,8 @@ export default function ApplyFormScreen() {
   const openSubmittedApplication = (created: LoanApplication) =>
     navigation.navigate('Hồ sơ', {
       screen: 'ApplicationDetail',
-      params: { applicationNumber: created.applicationNumber },
+      params: { applicationNumber: created.applicationNumber, justSubmitted: true },
     });
-
-  const showSubmitted = (created: LoanApplication) => {
-    // React Native Web chỉ hiện hộp thoại trình duyệt và không thực thi callback của các nút
-    // như Alert native. Điều hướng thẳng để người vay không bị giữ lại ở form đã nộp thành công.
-    if (Platform.OS === 'web') {
-      openSubmittedApplication(created);
-      return;
-    }
-
-    Alert.alert(
-      'Đã nộp hồ sơ',
-      `${created.applicationCode ? `Mã hồ sơ ${created.applicationCode}. ` : ''}`
-        + 'Hệ thống đang kiểm tra điều kiện và đánh giá hồ sơ.',
-      [
-        { text: 'Về sản phẩm', onPress: () => navigation.popToTop() },
-        {
-          text: 'Xem hồ sơ',
-          onPress: () => openSubmittedApplication(created),
-        },
-      ],
-    );
-  };
 
   const revealFirstError = (errors: ApplicationFormErrors) => {
     const first = ERROR_ORDER.find(({ key }) => errors[key]);
@@ -125,7 +102,10 @@ export default function ApplyFormScreen() {
   const onSubmit = async () => {
     const outcome = await form.submit();
     if (outcome.status === 'invalid') revealFirstError(outcome.errors);
-    if (outcome.status === 'created') showSubmitted(outcome.application);
+    // Response 201 là hồ sơ đã được ghi nhận. Điều hướng ngay trên mọi nền tảng
+    // thay vì phụ thuộc Alert native: Alert có thể không hiện trong Expo Go và
+    // từng khiến người dùng mắc lại ở form dù quản trị viên đã thấy hồ sơ.
+    if (outcome.status === 'created') openSubmittedApplication(outcome.application);
   };
 
   const header = (
