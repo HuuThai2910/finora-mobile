@@ -16,6 +16,7 @@ import { BOOK_MAX_WIDTH, BOOK_PADDING } from '../constant';
 import { useLiveOrderBook } from '../hook/useLiveOrderBook';
 import { asSentence } from '../format';
 import { useCancelOrder, useMyPosition } from '../hook/useOrderBook';
+import { holdsNotes } from '../mapper';
 import BookActionBar from './BookActionBar';
 import BookCard from './BookCard';
 import BookHeader from './BookHeader';
@@ -65,8 +66,10 @@ export default function OrderBookScreen() {
     }, [reloadPosition]),
   );
 
+  // Đang giữ phần vốn của khoản vay này thì chỉ bán: ẩn nút Mua, chạm một mức giá bán trên thang cũng mở lệnh bán.
+  const sellOnly = holdsNotes(position.data);
   const openForm = (side: OrderSide, price?: number) =>
-    nav.navigate('PlaceBookOrder', { listingId, side, price });
+    nav.navigate('PlaceBookOrder', { listingId, side: sellOnly ? 'ASK' : side, price });
 
   const explainNote = () =>
     Alert.alert(
@@ -182,7 +185,10 @@ export default function OrderBookScreen() {
           </View>
         </View>
       </ScrollView>
-      {book.data ? <BookActionBar onOrder={side => openForm(side)} /> : null}
+      {/* Chờ lần tải vị thế đầu để không nháy nút Mua rồi mới ẩn với người đang giữ phần vốn. */}
+      {book.data && !(position.loading && position.data == null) ? (
+        <BookActionBar sellOnly={sellOnly} onOrder={side => openForm(side)} />
+      ) : null}
     </View>
   );
 }

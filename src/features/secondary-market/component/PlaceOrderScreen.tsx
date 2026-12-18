@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -15,6 +15,7 @@ import { getOrderBook } from '../api';
 import { BOOK_MAX_WIDTH, BOOK_PADDING } from '../constant';
 import { useMyPosition, usePlaceOrder } from '../hook/useOrderBook';
 import { useOrderForm } from '../hook/useOrderForm';
+import { holdsNotes } from '../mapper';
 import { SideButton } from './BookActionBar';
 import BookHeader from './BookHeader';
 import BookStatusCard from './BookStatusCard';
@@ -104,6 +105,14 @@ function OrderEntry({ book, position, initialSide, initialPrice, width, topInset
   const placing = usePlaceOrder(book.listingId);
   const [result, setResult] = useState<BookOrder | null>(null);
 
+  // Đang giữ phần vốn của khoản vay này thì chỉ đặt lệnh bán. Vị thế tải sau sổ nên có thể form đã mở ở chiều mua:
+  // chuyển về bán ngay khi biết.
+  const sellOnly = holdsNotes(position);
+  const { side, setSide } = form;
+  useEffect(() => {
+    if (sellOnly && side === 'BID') setSide('ASK');
+  }, [sellOnly, side, setSide]);
+
   const submit = async () => {
     const order = await placing.submit(form.input());
     if (order) setResult(order);
@@ -121,7 +130,13 @@ function OrderEntry({ book, position, initialSide, initialPrice, width, topInset
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Frame width={width} topInset={topInset} title={buy ? 'Đặt lệnh mua' : 'Đặt lệnh bán'} subtitle={book.purpose ?? undefined}>
-        <PlaceOrderForm book={book} freeNotes={position?.freeNotes ?? null} form={form} submitError={placing.error} />
+        <PlaceOrderForm
+          book={book}
+          freeNotes={position?.freeNotes ?? null}
+          form={form}
+          submitError={placing.error}
+          sellOnly={sellOnly}
+        />
       </Frame>
       <PinnedBar>
         <SideButton

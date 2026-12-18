@@ -18,6 +18,13 @@ import type {
  * giới duy nhất đổi sang number, và chỉ phục vụ hiển thị.
  */
 
+/**
+ * Người dùng đang giữ phần vốn của khoản vay này (còn bán được hoặc đang nằm trong lệnh bán). Khi đó sổ lệnh chỉ
+ * cho đặt lệnh bán; chưa tải được vị thế thì coi như không giữ để không khoá nhầm chiều mua.
+ */
+export const holdsNotes = (position: BookPosition | null | undefined): boolean =>
+  position != null && position.freeNotes + position.lockedNotes > 0;
+
 export interface PageDto<T> {
   content: T[];
   page: number;

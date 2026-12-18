@@ -19,13 +19,15 @@ type Props = {
   freeNotes: number | null;
   form: ReturnType<typeof useOrderForm>;
   submitError: string | null;
+  /** Người dùng đang giữ phần vốn của khoản vay này: chỉ bán, ẩn công tắc Mua/Bán. */
+  sellOnly?: boolean;
 };
 
 /**
  * Phần nhập của màn đặt lệnh: chiều, giá, số Note, số tiền tạm tính và ô xác nhận nợ xấu. Nút đặt
  * lệnh nằm ở vùng ghim đáy do màn quản lý, để không bị bàn phím che.
  */
-export default function PlaceOrderForm({ book, freeNotes, form, submitError }: Props) {
+export default function PlaceOrderForm({ book, freeNotes, form, submitError, sellOnly = false }: Props) {
   const buy = form.side === 'BID';
 
   // Mức giá chọn nhanh: các mức phía đối diện (khớp được ngay); phía đó trống thì các mức cùng
@@ -58,7 +60,7 @@ export default function PlaceOrderForm({ book, freeNotes, form, submitError }: P
 
   return (
     <View style={styles.root}>
-      <SideSwitch value={form.side} onChange={(side: OrderSide) => form.setSide(side)} />
+      {sellOnly ? null : <SideSwitch value={form.side} onChange={(side: OrderSide) => form.setSide(side)} />}
 
       <StepperField
         label="Giá, % dư nợ gốc"

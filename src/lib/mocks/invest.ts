@@ -43,7 +43,7 @@ export const invest = (listingId: string, amount: number): Promise<InvestOrderRe
     amount,
     status: covered ? 'COMMITTED' : 'REJECTED',
     rejectedReasonCode: covered ? null : 'PAYMENT_INSUFFICIENT_BALANCE',
-    rejectedReasonDetail: covered ? null : 'Số dư wallet không đủ cho giao dịch',
+    rejectedReasonDetail: covered ? null : 'Số dư ví không đủ cho giao dịch',
   });
 };
 

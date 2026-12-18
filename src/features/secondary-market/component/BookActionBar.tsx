@@ -11,12 +11,20 @@ const BUTTON_HEIGHT = 48;
  * Hai nút Mua / Bán ghim đáy sổ lệnh, cùng cặp nút đặc + nút viền xanh `authPrimary` của các màn
  * khác. Hai khối xanh lá và đỏ đặc cạnh nhau đè lên thẻ giá xanh dương nên bỏ; chiều lệnh vẫn ghi
  * rõ bằng chữ, còn màu xanh lá/đỏ để dành cho bậc giá trong sổ và công tắc chiều ở form đặt lệnh.
+ *
+ * `sellOnly`: người dùng đang giữ phần vốn của khoản vay này thì chỉ còn nút Bán (đặc, rộng hết thanh).
  */
-export default function BookActionBar({ onOrder }: { onOrder: (side: OrderSide) => void }) {
+export default function BookActionBar({
+  onOrder,
+  sellOnly = false,
+}: {
+  onOrder: (side: OrderSide) => void;
+  sellOnly?: boolean;
+}) {
   return (
     <PinnedBar>
-      <SideButton label="Mua phần vốn" onPress={() => onOrder('BID')} />
-      <SideButton label="Bán phần vốn" variant="outline" onPress={() => onOrder('ASK')} />
+      {sellOnly ? null : <SideButton label="Mua phần vốn" onPress={() => onOrder('BID')} />}
+      <SideButton label="Bán phần vốn" variant={sellOnly ? 'solid' : 'outline'} onPress={() => onOrder('ASK')} />
     </PinnedBar>
   );
 }
